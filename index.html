@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ПРЕЗИДЕНТ — мир в твоих руках</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;background:#0e1621;color:#eee;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+#menu,#select,#game{position:fixed;inset:0;display:none;flex-direction:column}
+.show{display:flex!important}
+#menu{align-items:center;justify-content:center;background:linear-gradient(160deg,#0e1621,#1b2f4a 55%,#3b2f1b);text-align:center;padding:20px}
+#menu h1{font-size:32px;letter-spacing:2px;color:#f0c94a;text-shadow:0 3px 0 #7a5b12;margin-bottom:6px}
+#menu .sub{color:#9fb4cc;margin-bottom:30px;font-size:14px}
+.mbtn{display:block;width:250px;margin:10px auto;padding:13px;font-size:17px;border-radius:10px;border:2px solid #f0c94a;background:#16283d;color:#f0c94a;font-weight:bold}
+.mbtn:active{background:#f0c94a;color:#16283d}
+#select{background:#0e1621}
+#select h2{padding:14px;text-align:center;color:#f0c94a}
+#clist{flex:1;overflow-y:auto;padding:0 12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.ccard{background:#182a3d;border:2px solid #2e4a66;border-radius:10px;padding:10px;text-align:left;color:#eee}
+.ccard b{font-size:15px}
+.ccard div{font-size:12px;color:#9fb4cc;margin-top:2px}
+#topbar{background:#141f2c;padding:6px 10px 8px;border-bottom:2px solid #2e4a66;flex:none}
+#tb1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#tbname{color:#e05d5d;font-weight:bold;font-size:17px}
+.stat{font-size:13px;color:#cfd8e3}
+#hapbar{width:56px;height:8px;background:#333;border-radius:4px;overflow:hidden;display:inline-block;vertical-align:middle}
+#hapfill{height:100%;background:#4caf50}
+#tb2{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+#date{color:#f0c94a;font-size:14px}
+.spbtn{padding:5px 12px;border-radius:8px;border:1px solid #555;background:#1b2f42;color:#eee;font-size:13px}
+.spbtn.act{background:#f0c94a;color:#16283d;border-color:#f0c94a;font-weight:bold}
+#mapwrap{flex:1;position:relative;overflow:hidden;background:#0e3050}
+#map{position:absolute;touch-action:none}
+#zooms{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
+#zooms button{width:40px;height:36px;border-radius:8px;border:1px solid #555;background:rgba(20,31,44,.9);color:#eee;font-size:18px}
+#bottom{flex:none;background:#141f2c;border-top:2px solid #2e4a66;max-height:48%;display:flex;flex-direction:column}
+#tabs{display:flex;border-bottom:2px solid #2e4a66}
+#tabs button{flex:1;padding:9px 2px;background:#141f2c;border:none;color:#9fb4cc;font-size:13px}
+#tabs button.act{color:#f0c94a;border-bottom:3px solid #f0c94a;font-weight:bold}
+#panel{overflow-y:auto;padding:10px}
+.act{display:block;width:100%;text-align:left;padding:12px;margin-bottom:8px;border-radius:10px;border:1px solid #3d5a7a;background:#1b2f42;color:#eee;font-size:14px}
+.act small{color:#9fb4cc;display:block;margin-top:3px}
+.act:disabled{opacity:.4}
+.act.danger{border-color:#a33}
+h3.sec{color:#f0c94a;font-size:14px;margin:10px 0 8px}
+.brow{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px}
+.brow label{width:105px;flex:none;color:#cfd8e3}
+.brow input{flex:1}
+.brow span{width:42px;text-align:right;color:#f0c94a}
+#log div{font-size:13px;line-height:1.5;border-bottom:1px solid #223449;padding:5px 0}
+#log b{color:#f0c94a}
+#toast{position:fixed;left:50%;bottom:52%;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:50;max-width:85%;text-align:center}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+#modal .box{background:#182a3d;border:2px solid #f0c94a;border-radius:12px;padding:16px;max-width:420px;width:100%;max-height:70%;overflow-y:auto;font-size:14px;line-height:1.5}
+#modal button{margin-top:12px}
+</style>
+</head>
+<body>
+
+<div id="menu">
+  <h1>ПРЕЗИДЕНТ</h1>
+  <div class="sub">Мир в твоих руках</div>
+  <button class="mbtn" id="bPlay">Играть</button>
+  <button class="mbtn" id="bCont" style="display:none">Продолжить</button>
+  <button class="mbtn" id="bHow">Как играть</button>
+  <button class="mbtn" id="bReset">Сбросить сохранение</button>
+</div>
+
+<div id="select">
+  <h2>Выбери страну</h2>
+  <div id="clist"></div>
+</div>
+
+<div id="game">
+  <div id="topbar">
+    <div id="tb1">
+      <span id="tbname"></span>
+      <span class="stat">Счастье: <span id="stHap"></span> <span id="hapbar"><span id="hapfill"></span></span></span>
+      <span class="stat">Население: <span id="stPop"></span></span>
+      <span class="stat">Бюджет: <span id="stBud"></span></span>
+      <span class="stat">Армия: <span id="stArm"></span></span>
+      <span class="stat">Войн: <span id="stWar"></span></span>
+    </div>
+    <div id="tb2">
+      <span id="date"></span>
+      <button class="spbtn" id="bPause">Пауза</button>
+      <button class="spbtn act" id="b1x">1x</button>
+      <button class="spbtn" id="b3x">3x</button>
+      <button class="spbtn" id="bStats">Статистика</button>
+      <button class="spbtn" id="bExit">Выход</button>
+    </div>
+  </div>
+  <div id="mapwrap">
+    <canvas id="map"></canvas>
+    <div id="zooms"><button id="zin">+</button><button id="zout">−</button></div>
+  </div>
+  <div id="bottom">
+    <div id="tabs">
+      <button data-t="dip" class="act">Дипломатия</button>
+      <button data-t="bud">Бюджет</button>
+      <button data-t="mil">Техника</button>
+      <button data-t="log">Журнал</button>
+    </div>
+    <div id="panel"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="modal"><div class="box" id="modalBox"></div></div>
+
+<script>
+// ===== КАРТА МИРА (64 x 26 клеток, буквы = страны) =====
+const MAP=[
+"................................................................",
+"......................................RRRRRRRRRRRRRRRRRRRRRRRR..",
+"....CCCCCCCCCC........................RRRRRRRRRRRRRRRRRRRRRRRR..",
+"...CCCCCCCCCCC........................RRRRRRRRRRRRRRRRRRRRRRRR..",
+"...CCCCCCCCCCC..............bbSSS.....RRRRRRRRRRRRRRRRRRRRRRRR..",
+"...UUUUUUUUUUU..............bbDDDPPPwwRRRRRRRRRRMMMMMRRRRRRRRR..",
+"...UUUUUUUUUUU..............FFFDDDDPPw.KKKKKKKKHHHHHHHHHHsY.ZZ..",
+"...UUUUUUUUUUU..............FFFii.WWWRRKKKKKKKKHHHHHHHHHH.Y.ZZ..",
+"...UUUUUUUUUUU.............nnn.ii.WWWRR.....fffHHHHHHHHHH...ZZ..",
+"....XXXX...................nnn.....TTTTTrrrrjjjhhhh.............",
+"....XXXX.................mmmmQQQQQ....IIrrrrjjjhhhh.............",
+".............VVV.........mmmmQQQQQLLLEEEEAAAA..hhhh.............",
+"............ddBBBBBB.........QQQQQLLLEEEEAAAA..hhh11.pp.........",
+"............ddBBBBBB.........QQQQQLLLEEEEAAAA..hhh11.pp.........",
+"...........oooBBBBBB.......gggNNNN...EEEE......hhhh.............",
+"...........oooBBBBBB.......gggNNNN...eeee.......ttvv............",
+"...........oooBBBBBB...........xxxxxxeeee.......ttvv2222222.....",
+"..........ll..BBBBBB...........xxxxxx...............2222222.....",
+"..........ll..BBBBBB...........xxxxxx.qqq.......................",
+"..........ll..BBBBBB...........zzzz.............................",
+"..........llccccc..............zzzz.............................",
+"..........llccccc....................................GGGGGGGG...",
+"..........llccccc...............JJJJJ................GGGGGGGG...",
+"..........llccccc...............JJJJJ................GGGGGGGG...",
+"..........llccccc....................................GGGGGGGG...",
+".....................................................GGGGGGGG..."
+];
+// [название, цвет, бюджет млрд, население млн, армия тыс, счастье]
+const DEF={
+ C:['Канада','#3d7dd8',1800,39,90,72],      U:['США','#2b5fb0',25000,335,1340,64],
+ X:['Мексика','#4f9e4f',1300,128,260,60],   V:['Венесуэла','#c9a227',90,28,120,48],
+ d:['Колумбия','#e0b646',350,52,290,55],    B:['Бразилия','#5aa860',2100,215,360,58],
+ o:['Перу','#d1495b',250,34,90,55],         l:['Чили','#c96f7c',300,19,90,60],
+ c:['Аргентина','#74b3ce',600,46,80,58],    b:['Британия','#1f3f77',2800,68,200,66],
+ S:['Швеция','#3f8f8a',1100,16,60,74],      D:['Германия','#8a9a5b',4200,84,180,67],
+ F:['Франция','#4472c4',2600,68,210,65],    n:['Испания','#d98e32',1400,48,120,66],
+ i:['Италия','#4f9e6e',2000,59,170,63],     P:['Польша','#b0355e',700,38,160,62],
+ w:['Беларусь','#7ba05b',70,9,50,58],       W:['Украина','#e3c530',150,38,800,45],
+ R:['Россия','#2e8b57',1900,144,1320,55],   K:['Казахстан','#3aa1a1',200,20,70,60],
+ T:['Турция','#c0392b',900,85,425,58],      r:['Иран','#7d9c3f',400,88,610,50],
+ I:['Ирак','#8f6b4a',100,44,190,50],        A:['Сауд. Аравия','#2f9e44',1100,36,230,60],
+ E:['Египет','#d4a373',350,110,440,55],     m:['Марокко','#b23a48',130,37,200,58],
+ Q:['Алжир','#c9c05a',190,45,130,55],       L:['Либия','#5f7d95',70,8,10,52],
+ N:['Нигерия','#3f7d3f',180,220,230,50],    g:['Гана','#8c5e2a',70,33,20,55],
+ e:['Эфиопия','#a05a2c',100,120,150,45],    x:['ДР Конго','#c2a94f',60,100,130,45],
+ q:['Кения','#9c4a2f',110,55,35,55],        z:['Ангола','#d17f3f',90,35,100,50],
+ J:['ЮАР','#5b8c3e',400,60,75,58],          f:['Афганистан','#8b7355',20,40,150,40],
+ j:['Пакистан','#3f6e4e',340,240,650,50],   h:['Индия','#e08a2e',3500,1420,1450,55],
+ '1':['Бангладеш','#356e57',450,170,160,52],H:['Китай','#c0392b',18000,1410,2030,58],
+ M:['Монголия','#b5835a',15,3.4,9,60],      s:['Сев. Корея','#6e4a4a',30,26,1200,35],
+ Y:['Юж. Корея','#4a6e9c',1700,52,500,62],  Z:['Япония','#d16a7a',4200,124,250,65],
+ t:['Таиланд','#7a9e7e',500,70,360,60],     v:['Вьетнам','#c25b4e',430,98,480,60],
+ p:['Филиппины','#4a7fc1',400,115,140,55],  '2':['Индонезия','#8a4f6e',1300,275,400,58],
+ G:['Австралия','#d9a03d',1800,26,60,70]
+};
+const GROUPS=[['U','C','b','F','D','n','i','P','S','T','Y'],['R','w','K']];
+const MN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const W=64,H=MAP.length;
+
+// статическая сетка (начальная принадлежность)
+const TERRAIN=[];
+for(let y=0;y<H;y++){const r=(MAP[y]||'').padEnd(W,'.');const arr=[];for(let x=0;x<W;x++)arr.push(r[x]==='.'?null:r[x]);TERRAIN.push(arr);}
+// гео-соседство (по близости прямоугольников) — для ИИ
+function bboxOf(id){let x1=99,y1=99,x2=-1,y2=-1,c=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(TERRAIN[y][x]===id){c++;if(x<x1)x1=x;if(x>x2)x2=x;if(y<y1)y1=y;if(y>y2)y2=y;}return[x1,y1,x2,y2,c];}
+const AREAS={},ADJ={};
+for(const id in DEF){const b=bboxOf(id);AREAS[id]=b[4];ADJ[id]=[];}
+for(const a in DEF)for(const b in DEF){if(a>=b)continue;const A=bboxOf(a),B=bboxOf(b);
+  const dx=Math.max(0,Math.max(A[0]-B[2],B[0]-A[2])),dy=Math.max(0,Math.max(A[1]-B[3],B[1]-A[3]));
+  if(Math.hypot(dx,dy)<=3){ADJ[a].push(b);ADJ[b].push(a);}}
+
+// ===== СОСТОЯНИЕ =====
+let S=null,sel=null,tab='dip';
+function key(a,b){return a<b?a+'|'+b:b+'|'+a}
+function name(id){return DEF[id]?DEF[id][0]:id}
+function getRel(a,b){return S.rel[key(a,b)]||0}
+function setRel(a,b,v){S.rel[key(a,b)]=Math.max(-100,Math.min(100,v))}
+function inWar(a,b){return S.wars.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a))}
+function isAlly(a,b){return S.ally.some(p=>(p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a))}
+function hasTrade(a,b){return S.trade.some(t=>(t[0]===a&&t[1]===b)||(t[0]===b&&t[1]===a))}
+function addWar(a,b){if(inWar(a,b))return;S.wars.push({a,b,d:0});setRel(a,b,-90);logMsg(name(a)+' объявил войну '+name(b));}
+function endWar(a,b){S.wars=S.wars.filter(w=>!((w.a===a&&w.b===b)||(w.a===b&&w.b===a)));setRel(a,b,Math.min(50,getRel(a,b)+20));}
+function alive(id){return S.C[id]&&!S.C[id].dead}
+function income(id){const c=S.C[id];return c.eco*2.2*(hasTrade(id,'*')?1:1)*(S.trade.some(t=>t[0]===id||t[1]===id)?1.15:1)}
+function power(id){const c=S.C[id];return c.army*(1+c.eco/20)*(1+c.tanks/20000+c.planes/3000+c.ships/500)*(c.fuel>0?1:0.55)}
+function warCount(id){return S.wars.filter(w=>w.a===id||w.b===id).length}
+function logMsg(t){S.log.unshift({d:S.day,t});if(S.log.length>40)S.log.pop();if(tab==='log')renderPanel();}
+
+function newCountry(id){const d=DEF[id];return{bud:d[2],pop:d[3],army:d[4],hap:d[5],eco:Math.max(2,Math.min(14,Math.round(d[2]/300))),oil:d[2]>2000?800:150,fuel:400,tanks:0,planes:0,ships:0,soc:20,def:20,inf:10,sci:0,dead:false};}
+
+function startGame(pid){
+ S={day:0,spd:1,paused:false,pid,owner:TERRAIN.map(r=>r.slice()),C:{},wars:[],ally:[],trade:[],rel:{},log:[]};
+ for(const id in DEF)S.C[id]=newCountry(id);
+ const R0=[['R','W',-90],['Y','s',-75],['Z','s',-60],['h','j',-70],['H','U',-25],['H','h',-35],['U','r',-55],['A','r',-40],['R','U',-55],['R','b',-40],['R','F',-35],['R','D',-30],['R','P',-25],['I','r',-20],['d','V',-20]];
+ R0.forEach(e=>{S.rel[key(e[0],e[1])]=e[2]});
+ S.wars.push({a:'R',b:'W',d:180});
+ logMsg('Ты — президент '+name(pid)+'. В мире уже идёт война: Россия против Украины.');
+ save();
+ show('game');renderAll();
+}
+function cellsOf(id){const r=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(S.owner[y][x]===id)r.push([x,y]);return r;}
+function ownerAt(x,y){if(x<0||y<0||x>=W||y>=H)return null;return S.owner[y][x];}
+function annex(id){S.C[id].dead=true;logMsg(name(id)+' полностью захвачен и стёрт с карты!');
+ S.wars=S.wars.filter(w=>w.a!==id&&w.b!==id);S.trade=S.trade.filter(t=>t[0]!==id&&t[1]!==id);
+ S.ally=S.ally.filter(p=>p[0]!==id&&p[1]!==id);
+ if(id===S.pid){S.over='lose';openModal('<b>ПОРАЖЕНИЕ</b><br>Твою страну захватили. Президент бежал в изгнание.<br><button class="mbtn" onclick="closeModal();show(\'menu\')">В меню</button>');}
+}
+function captureCells(att,def,n){
+ const cells=cellsOf(def);if(!cells.length){annex(def);return;}
+ const border=[],coast=[];
+ for(const[x,y]of cells){let near=false,sea=false;
+  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const o=ownerAt(x+dx,y+dy);if(o===att)near=true;if(o===null)sea=true;}
+  if(near)border.push([x,y]);if(sea)coast.push([x,y]);}
+ let list=border.length?border:coast;
+ if(!border.length&&(!coast.length||Math.random()>0.35))return;
+ if(!border.length)n=Math.min(n,2);
+ for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
+ const k=Math.min(n,list.length),d=S.C[def],a=S.C[att];
+ const share=d.pop*0.004*k/Math.max(1,cells.length)*100;
+ for(let i=0;i<k;i++){const[x,y]=list[i];S.owner[y][x]=att;}
+ d.pop=Math.max(0.3,d.pop-share);a.pop+=share;
+ if(cellsOf(def).length===0)annex(def);
+}
+function joinAllies(att,X){
+ for(const g of GROUPS)if(g.includes(X))for(const m of g)if(m!==X&&m!==att&&alive(m)&&!inWar(m,att))addWar(m,att);
+ for(const p of S.ally){const o=p[0]===X?p[1]:(p[1]===X?p[0]:null);if(o&&o!==att&&alive(o)&&!inWar(o,att))addWar(o,att);}
+}
+
+// ===== ТИК (1 день) =====
+function tick(){
+ if(!S||S.over)return;
+ S.day++;
+ for(const id in S.C){const c=S.C[id];if(c.dead)continue;
+  const I=income(id);
+  c.bud+=I*c.res/100;
+  c.army+=c.def*I/5;                       // оборонный бюджет растит армию
+  c.eco+=c.sci*I/800;                      // наука растит экономику
+  c.pop*=1.00015;
+  const tgt=Math.max(5,Math.min(100,55+c.soc*0.2+(c.inf-10)*0.1-warCount(id)*8-(c.fuel<=0?6:0)));
+  c.hap+=(tgt-c.hap)*0.05;c.hap=Math.max(0,Math.min(100,c.hap));
+  if(c.fuel>0)c.fuel=Math.max(0,c.fuel-c.army*0.004);
+  if(c.hap<20&&Math.random()<0.03){c.eco=Math.max(1,c.eco-0.3);if(id===S.pid)logMsg('Массовые протесты в твоей стране! Экономика страдает.');}
+  // события
+  if(Math.random()<0.012){const e=Math.floor(Math.random()*4);
+   if(e===0){c.hap=Math.max(0,c.hap-4);logMsg('Забастовки в '+name(id)+'. Счастье падает.');}
+   else if(e===1){c.bud+=c.bud*0.01;logMsg('Урожайный год в '+name(id)+'.');}
+   else if(e===2){c.bud=Math.max(0,c.bud*0.985);logMsg('Стихийное бедствие в '+name(id)+'.');}
+   else{c.eco+=0.4;logMsg('Экономический рост в '+name(id)+'.');}}
+ }
+ // торговые договоры
+ S.trade=S.trade.filter(t=>{t[2]--;if(t[2]<=0){logMsg('Торговый договор '+name(t[0])+' — '+name(t[1])+' истёк.');return false;}return true;});
+ // войны
+ for(const w of S.wars.slice()){
+  if(!alive(w.a)||!alive(w.b)){S.wars=S.wars.filter(x=>x!==w);continue;}
+  const pa=power(w.a),pb=power(w.b);
+  const att=pa>=pb?w.a:w.b,def=pa>=pb?w.b:w.a;
+  const ratio=Math.max(pa,pb)/(Math.min(pa,pb)+0.001);
+  captureCells(att,def,Math.min(12,Math.round((0.4+Math.random())*(2+ratio*2))));
+  S.C[w.a].army=Math.max(5,S.C[w.a].army*(1-0.005*(pb/(pa+pb))));
+  S.C[w.b].army=Math.max(5,S.C[w.b].army*(1-0.005*(pa/(pa+pb))));
+  w.d++;
+  if(w.a!==S.pid&&w.b!==S.pid&&w.d>90&&Math.random()<0.05){endWar(w.a,w.b);logMsg(name(w.a)+' и '+name(w.b)+' заключили мир.');}
+ }
+ // ИИ
+ for(const id in S.C){const c=S.C[id];if(c.dead||id===S.pid)continue;
+  if(Math.random()>0.06)continue;
+  if(warCount(id)>0){if(c.bud>80){c.army+=20;c.bud-=60;}continue;}
+  const r=Math.random();
+  if(r<0.35){const cost=c.eco*50;if(c.bud>cost+100){c.bud-=cost;c.eco+=0.5;}}
+  else if(r<0.6){const targets=ADJ[id].filter(t=>alive(t)&&power(id)>power(t)*1.4&&getRel(id,t)<0&&!inWar(id,t));
+    if(targets.length&&Math.random()<0.5){const t=targets[Math.floor(Math.random()*targets.length)];addWar(id,t);joinAllies(id,t);}}
+  else if(r<0.8){const cand=ADJ[id].filter(t=>alive(t)&&getRel(id,t)>50&&!isAlly(id,t)&&!inWar(id,t));
+    if(cand.length){const t=cand[0];S.ally.push([id,t]);logMsg(name(id)+' и '+name(t)+' заключили союз.');}}
+  else{c.hap=Math.min(100,c.hap+3);c.bud+=c.bud*0.005;}
+ }
+ // проверка победы
+ let land=0,mine=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=S.owner[y][x];if(o){land++;if(o===S.pid)mine++;}}
+ if(mine/land>=0.45){S.over='win';openModal('<b>ПОБЕДА!</b><br>Под твоим флагом почти половина мира. История запомнит тебя.<br><button class="mbtn" onclick="closeModal();show(\'menu\')">В меню</button>');}
+ if(S.day%20===0)save();
+ updateTop();renderPanel();
+}
+function save(){try{localStorage.setItem('pres_save',JSON.stringify(S));}catch(e){}}
+function loadGame(){try{const d=JSON.parse(localStorage.getItem('pres_save'));if(d&&d.C){S=d;S.over=null;sel=null;show('game');renderAll();return true;}}catch(e){}return false;}
+
+// ===== ОТРИСОВКА =====
+const map=document.getElementById('map'),mapw=document.getElementById('mapwrap');
+let z=1,ox=0,oy=0;
+function draw(){
+ const cw=mapw.clientWidth,ch=mapw.clientHeight;
+ if(map.width!==cw*2){map.width=cw*2;map.height=ch*2;}
+ const ctx=map.getContext('2d');
+ ctx.setTransform(2,0,0,2,0,0);
+ ctx.fillStyle='#0e3050';ctx.fillRect(0,0,cw,ch);
+ const sc=Math.min(cw/64,16)*z;
+ ox=Math.min(20,Math.max(cw-64*sc-20,ox));oy=Math.min(20,Math.max(ch-26*sc-20,oy));
+ ctx.setTransform(2*sc,0,0,2*sc,2*ox,2*oy);
+ ctx.fillStyle='#0e3050';ctx.fillRect(-2,-2,64+4,26+4);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=S.owner[y][x];if(o){ctx.fillStyle=DEF[o][1];ctx.fillRect(x,y,1.02,1.02);}}
+ // границы
+ ctx.fillStyle='rgba(0,0,0,.4)';
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=S.owner[y][x];if(!o)continue;
+  if(x+1>=W||S.owner[y][x+1]!==o)ctx.fillRect(x+0.88,y,0.12,1);
+  if(y+1>=H||S.owner[y+1][x]!==o)ctx.fillRect(x,y+0.88,1,0.12);}
+ // подписи
+ const box={};
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=S.owner[y][x];if(!o)continue;
+  const b=box[o]||(box[o]={x1:99,y1:99,x2:-1,y2:-1,c:0,sx:0,sy:0});
+  b.c++;b.sx+=x;b.sy+=y;if(x<b.x1)b.x1=x;if(x>b.x2)b.x2=x;if(y<b.y1)b.y1=y;if(y>b.y2)b.y2=y;}
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const id in box){const b=box[id];if(b.c<3)continue;
+  const cx=b.sx/b.c+0.5,cy=b.sy/b.c+0.5;
+  const fs=Math.max(3,Math.min(16,Math.sqrt(b.c)*1.5));
+  ctx.font='bold '+fs+'px Arial';ctx.lineWidth=fs/5;ctx.strokeStyle='rgba(0,0,0,.75)';
+  ctx.strokeText(DEF[id][0],cx,cy);ctx.fillStyle='#fff';ctx.fillText(DEF[id][0],cx,cy);}
+ // выбор
+ if(sel&&alive(sel)){const b=box[sel];if(b){ctx.strokeStyle='#f0c94a';ctx.lineWidth=0.18;ctx.strokeRect(b.x1-0.15,b.y1-0.15,b.x2-b.x1+1.3,b.y2-b.y1+1.3);}}
+ ctx.setTransform(1,0,0,1,0,0);
+}
+// пан/зум/тап
+let dragging=false,moved=0,lx=0,ly=0;
+map.addEventListener('pointerdown',e=>{dragging=true;moved=0;lx=e.clientX;ly=e.clientY;map.setPointerCapture(e.pointerId);});
+map.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lx,dy=e.clientY-ly;moved+=Math.abs(dx)+Math.abs(dy);ox+=dx;oy+=dy;lx=e.clientX;ly=e.clientY;draw();});
+map.addEventListener('pointerup',e=>{dragging=false;if(moved<7){const sc=Math.min(mapw.clientWidth/64,16)*z;
+ const x=Math.floor((e.clientX-map.getBoundingClientRect().left-ox)/sc),y=Math.floor((e.clientY-map.getBoundingClientRect().top-oy)/sc);
+ if(x>=0&&y>=0&&x<W&&y<H&&S.owner[y][x]){sel=S.owner[y][x];renderPanel();draw();}}});
+document.getElementById('zin').onclick=()=>{z=Math.min(5,z*1.4);draw();};
+document.getElementById('zout').onclick=()=>{z=Math.max(0.7,z/1.4);draw();};
+
+// ===== ИНТЕРФЕЙС =====
+function show(id){for(const s of['menu','select','game'])document.getElementById(s).classList.toggle('show',s===id);if(id==='game')draw();}
+let toastT=null;
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>el.style.display='none',2500);}
+function openModal(html){document.getElementById('modalBox').innerHTML=html;document.getElementById('modal').style.display='flex';if(S)S.paused=true;}
+function closeModal(){document.getElementById('modal').style.display='none';if(S)S.paused=false;}
+function fmtB(x){return Math.round(x)+' млрд'}
+function fmtPop(x){return x>=1?Math.round(x)+' млн':Math.round(x*1000)+' тыс'}
+function fmtA(x){return Math.round(x)+' тыс'}
+function fmtD(d){let t=new Date(2026,0,1+d);return t.getDate()+' '+MN[t.getMonth()]+' '+t.getFullYear();}
+
+function updateTop(){
+ if(!S)return;const p=S.C[S.pid];if(!p)return;
+ document.getElementById('tbname').textContent=name(S.pid);
+ document.getElementById('stHap').textContent=Math.round(p.hap)+'%';
+ const hf=document.getElementById('hapfill');hf.style.width=Math.round(p.hap)+'%';
+ hf.style.background=p.hap>60?'#4caf50':p.hap>30?'#f0c94a':'#e05d5d';
+ document.getElementById('stPop').textContent=fmtPop(p.pop);
+ document.getElementById('stBud').textContent=fmtB(p.bud);
+ document.getElementById('stArm').textContent=fmtA(p.army);
+ document.getElementById('stWar').textContent=warCount(S.pid);
+ document.getElementById('date').textContent=fmtD(S.day);
+ document.getElementById('bPause').textContent=S.paused?'Дальше':'Пауза';
+ document.getElementById('bPause').classList.toggle('act',S.paused);
+ document.getElementById('b1x').classList.toggle('act',S.spd===1&&!S.paused);
+ document.getElementById('b3x').classList.toggle('act',S.spd===3&&!S.paused);
+}
+document.getElementById('bPause').onclick=()=>{S.paused=!S.paused;updateTop();};
+document.getElementById('b1x').onclick=()=>{S.spd=1;S.paused=false;updateTop();};
+document.getElementById('b3x').onclick=()=>{S.spd=3;S.paused=false;updateTop();};
+document.getElementById('bExit').onclick=()=>{save();show('menu');refreshMenu();};
+document.getElementById('bStats').onclick=()=>{
+ let rows=Object.keys(S.C).filter(alive).sort((a,b)=>S.C[b].bud-S.C[a].bud).slice(0,12)
+  .map((id,i)=>(i+1)+'. '+name(id)+' — '+fmtB(S.C[id].bud)).join('<br>');
+ openModal('<b>Великие державы (бюджет)</b><br>'+rows+'<br><button class="mbtn" onclick="closeModal()">Закрыть</button>');};
+
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;sel=tab==='dip'?sel:null;
+ document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('act',x===b));renderPanel();});
+
+function ab(label,sub,fn,dis,danger){const d=document.createElement('button');d.className='act'+(danger?' danger':'');d.innerHTML=label+(sub?'<small>'+sub+'</small>':'');d.disabled=!!dis;d.onclick=fn;return d;}
+function renderPanel(){
+ const p=S.C[S.pid],el=document.getElementById('panel');el.innerHTML='';
+ if(tab==='dip'){
+  if(sel&&alive(sel)&&sel!==S.pid){
+   const t=S.C[sel],rel=getRel(S.pid,sel),war=inWar(S.pid,sel),al=isAlly(S.pid,sel),tr=hasTrade(S.pid,sel);
+   const h=document.createElement('div');
+   h.innerHTML='<h3 class="sec">'+name(sel)+'</h3><div class="stat">Бюджет: '+fmtB(t.bud)+' · Армия: '+fmtA(t.army)+' · Население: '+fmtPop(t.pop)+'<br>Счастье: '+Math.round(t.hap)+'% · Отношения: '+rel+'</div>';
+   el.appendChild(h);
+   if(war)el.appendChild(ab('Предложить мир','ИИ решает: принять или отказаться',()=>offerPeace(sel)));
+   else el.appendChild(ab('Напасть','Риск: союзники вступятся за '+name(sel),()=>{addWar(S.pid,sel);joinAllies(S.pid,sel);toast('Война объявлена!');renderPanel();},false,true));
+   if(!al)el.appendChild(ab('Предложить союз','Нужно отношения выше 40',()=>ally(S.sel?sel:sel)));
+   else el.appendChild(ab('Расторгнуть союз','',()=>{S.ally=S.ally.filter(pp=>pp!==S.ally.find(q=>(q[0]===sel&&q[1]===S.pid)||(q[1]===sel&&q[0]===S.pid)));logMsg('Союз с '+name(sel)+' расторгнут.');renderPanel();}));
+   if(!tr)el.appendChild(ab('Торговая сделка','Доход обеих сторон +15% на 60 дней',()=>tradeAct(sel)));
+   el.appendChild(ab('Подарок: 100 млрд','Отношения +15',()=>gift(sel),p.bud<100));
+  }else{
+   el.appendChild(ab('Развить экономику','Эк '+Math.round(p.eco)+' → '+(p.eco+1).toFixed(0)+' за '+fmtB(p.eco*50),()=>develop(),p.bud<p.eco*50));
+   el.appendChild(ab('Призыв: +25 тыс. армии','60 млрд, счастье −1',()=>mobilize(),p.bud<60));
+   el.appendChild(ab('Соцпрограммы','50 млрд, счастье +2',()=>social(),p.bud<50));
+   el.appendChild(ab('Импорт ресурсов: +200 топлива','30 млрд',()=>importFuel(),p.bud<30));
+   const hint=document.createElement('div');hint.className='stat';hint.style.marginTop='8px';hint.textContent='Тапни по стране на карте, чтобы открыть её карточку.';
+   el.appendChild(hint);
+  }
+ }
+ if(tab==='bud'){
+  el.innerHTML='<div class="stat">Доход: ~'+income(S.pid).toFixed(1)+' млрд/день</div><h3 class="sec">Распределение бюджета, %</h3>';
+  [['soc','Соцсфера'],['def','Оборона'],['inf','Инфраструктура'],['sci','Наука']].forEach(([k,lab])=>{
+   const row=document.createElement('div');row.className='brow';
+   row.innerHTML='<label>'+lab+'</label><input type="range" min="0" max="100" value="'+p[k]+'"><span>'+Math.round(p[k])+'%</span>';
+   const inp=row.querySelector('input');
+   inp.oninput=()=>{p[k]=+inp.value;p.res=100-p.soc-p.def-p.inf-p.sci;row.querySelector('span').textContent=p[k]+'%';};
+   el.appendChild(row);});
+  const rest=document.createElement('div');rest.className='stat';rest.textContent='В казну идёт: '+Math.max(0,p.res)+'% дохода';
+  el.appendChild(rest);
+ }
+ if(tab==='mil'){
+  el.innerHTML='<div class="stat">Танки: '+p.tanks+' · Авиация: '+p.planes+' · Флот: '+p.ships+'<br>Нефть: '+Math.round(p.oil)+' · Топливо: '+Math.round(p.fuel)+(p.fuel<=0?' — АРМИЯ ВПОЛСИЛЫ!':'')+'</div><h3 class="sec">Закупки</h3>';
+  el.appendChild(ab('Танки +1000','40 млрд',()=>buy('tanks',1000,40),p.bud<40));
+  el.appendChild(ab('Авиация +100','60 млрд',()=>buy('planes',100,60),p.bud<60));
+  el.appendChild(ab('Флот +20','80 млрд',()=>buy('ships',20,80),p.bud<80));
+  el.appendChild(ab('Купить нефть: +200','25 млрд',()=>buyOil(),p.bud<25));
+  el.appendChild(ab('Переработать 100 нефти в топливо','',()=>refine(),p.oil<100));
+  el.appendChild(ab('Продать 200 нефти','+35 млрд',()=>sellOil(),p.oil<200));
+ }
+ if(tab==='log'){
+  const d=document.createElement('div');d.id='log';
+  d.innerHTML=S.log.map(e=>'<div><b>'+fmtD(e.d)+'</b> — '+e.t+'</div>').join('');
+  el.appendChild(d);
+ }
+}
+function renderAll(){updateTop();renderPanel();draw();}
+
+// ===== ДЕЙСТВИЯ =====
+function develop(){const p=S.C[S.pid],c=p.eco*50;if(p.bud<c)return;p.bud-=c;p.eco++;logMsg('Экономика '+name(S.pid)+' выросла до '+p.eco.toFixed(0)+'.');renderAll();}
+function mobilize(){const p=S.C[S.pid];if(p.bud<60)return;p.bud-=60;p.army+=25;p.hap=Math.max(0,p.hap-1);logMsg('Призыв в '+name(S.pid)+': +25 тыс. армии.');renderAll();}
+function social(){const p=S.C[S.pid];if(p.bud<50)return;p.bud-=50;p.hap=Math.min(100,p.hap+2);renderAll();}
+function importFuel(){const p=S.C[S.pid];if(p.bud<30)return;p.bud-=30;p.fuel+=200;renderAll();}
+function buy(k,n,cost){const p=S.C[S.pid];if(p.bud<cost)return;p.bud-=cost;p[k]+=n;renderAll();}
+function buyOil(){const p=S.C[S.pid];if(p.bud<25)return;p.bud-=25;p.oil+=200;renderAll();}
+function refine(){const p=S.C[S.pid];if(p.oil<100)return;p.oil-=100;p.fuel+=100;renderAll();}
+function sellOil(){const p=S.C[S.pid];if(p.oil<200)return;p.oil-=200;p.bud+=35;renderAll();}
+function offerPeace(t){
+ if(power(t)<power(S.pid)*0.8||S.wars.find(w=>(w.a===S.pid&&w.b===t)||(w.a===t&&w.b===S.pid)).d>90||S.C[t].hap<40){
+  endWar(S.pid,t);logMsg(name(t)+' принял мир с '+name(S.pid)+'.');toast('Мир заключён!');
+ }else{toast(name(t)+' отверг мир. Война продолжается.');setRel(S.pid,t,getRel(S.pid,t)-5);}
+ renderAll();
+}
+function ally(t){if(getRel(S.pid,t)<=40){toast(name(t)+' не доверяет тебе достаточно.');return;}
+ S.ally.push([S.pid,t]);logMsg(name(S.pid)+' и '+name(t)+' заключили союз.');renderAll();}
+function tradeAct(t){S.trade.push([S.pid,t,60]);setRel(S.pid,t,getRel(S.pid,t)+10);logMsg('Торговая сделка: '+name(S.pid)+' — '+name(t)+'.');renderAll();}
+function gift(t){const p=S.C[S.pid];if(p.bud<100)return;p.bud-=100;setRel(S.pid,t,getRel(S.pid,t)+15);logMsg(name(S.pid)+' отправил '+name(t)+' подарок: 100 млрд.');renderAll();}
+
+// ===== МЕНЮ =====
+function refreshMenu(){document.getElementById('bCont').style.display=localStorage.getItem('pres_save')?'block':'none';}
+document.getElementById('bPlay').onclick=()=>{show('select');buildSelect();};
+document.getElementById('bCont').onclick=()=>{if(!loadGame())toast('Сохранение не найдено');};
+document.getElementById('bReset').onclick=()=>{localStorage.removeItem('pres_save');refreshMenu();toast('Сохранение стёрто');};
+document.getElementById('bHow').onclick=()=>openModal('<b>Как играть</b><br>— Тапай по стране на карте, чтобы открыть дипломатию.<br>— Воюй, заключай союзы и торговые сделки.<br>— Распределяй бюджет и закупай технику, нефть и топливо.<br>— Держи счастье выше 30%, иначе протесты.<br>— Победа: 45% суши. Поражение: потерять страну.<br><button class="mbtn" onclick="closeModal()">Закрыть</button>');
+function buildSelect(){
+ const el=document.getElementById('clist');el.innerHTML='';
+ Object.keys(DEF).sort((a,b)=>DEF[b][2]-DEF[a][2]).forEach(id=>{
+  const d=DEF[id],c=document.createElement('button');c.className='ccard';
+  c.innerHTML='<b style="color:'+d[1]+'">'+d[0]+'</b><div>Бюджет: '+fmtB(d[2])+'</div><div>Население: '+fmtPop(d[3])+'</div><div>Армия: '+fmtA(d[4])+'</div><div>Счастье: '+d[5]+'%</div>';
+  c.onclick=()=>startGame(id);el.appendChild(c);});
+}
+// главный цикл
+function loop(){if(S&&!S.paused&&!S.over)tick();setTimeout(loop,S&&S.spd===3?230:700);}
+loop();
+refreshMenu();show('menu');
+</script>
+</body>
+</html>
